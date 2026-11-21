@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { openEvent } from "@/components/EventModal";
 import { DAYS, EVENTS, SLOTS, type EventItem, type SlotId } from "@/lib/schedule";
 
 // each day sits on its own environment; cards alternate light / burgundy / dark against it
@@ -21,7 +22,7 @@ function EventCard({ ev, v }: { ev: EventItem; v: "A" | "B" | "C" }) {
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
   return (
-    <article ref={ref} className="tt-card" data-v={v} onPointerMove={onMove}>
+    <article ref={ref} className="tt-card" data-v={v} onPointerMove={onMove} onClick={() => openEvent(ev.n)}>
       <div className="tt-card-top">
         <span className="tt-time">{SLOTS[ev.slot].time}</span>
         <span className="tt-tag">{ev.tag}</span>
@@ -29,12 +30,12 @@ function EventCard({ ev, v }: { ev: EventItem; v: "A" | "B" | "C" }) {
       <span className="tt-n" aria-hidden>{ev.n}</span>
       <h4>{ev.title}</h4>
       {ev.blurb && <p>{ev.blurb}</p>}
-      <a href="#register" className="tt-link">
-        <span>RESERVE A SEAT</span>
+      <button type="button" className="tt-link">
+        <span>VIEW DETAILS</span>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
           <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-      </a>
+      </button>
     </article>
   );
 }

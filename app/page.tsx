@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import EventModal from "@/components/EventModal";
 import Timetable from "@/components/Timetable";
 
 export default function Page() {
@@ -11,6 +12,7 @@ export default function Page() {
         <h2>Take your seat at the table.</h2>
         <a href="#top" className="btn primary" style={{ justifySelf: "center" }}>BE PART OF THE SUMMIT →</a>
       </section>
+      <EventModal />
     </main>
   );
 }

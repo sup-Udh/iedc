@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HERO_EVENTS as EVENTS, SLOTS } from "@/lib/schedule";
+import { Backdrop, openEvent } from "@/components/EventModal";
+import { DETAILS } from "@/lib/eventDetails";
+import { DAYS, HERO_EVENTS as EVENTS, SLOTS } from "@/lib/schedule";
 import Navbar from "./Navbar";
 import VolumeControl from "./VolumeControl";
 
@@ -25,17 +27,19 @@ export default function Hero() {
   const [total, setTotal] = useState(5000);
   const [trailer, setTrailer] = useState(false);
   const [chapter, setChapter] = useState(0);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const [videoOk, setVideoOk] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.6);
   const mutedRef = useRef(true);
+  const geo = useRef({ p1Len: 0, stride: 1 });
 
   // ---------- mouse parallax + tagline glow ----------
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (window.matchMedia("(hover: none)").matches) return;
     const words = Array.from(el.querySelectorAll<HTMLElement>(".tag-word"));
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, mx = -9999, my = -9999;
     const onMove = (e: PointerEvent) => {
@@ -66,6 +70,7 @@ export default function Hero() {
 
   // ---------- scroll choreography ----------
   useEffect(() => {
+    let cw0 = 0, pitch = 1, isMob = false, trackW0 = 0;
     let vw = 0, vh = 0, p1Len = 0, maxX = 0, vidW = 0, vidH = 0, L0 = 0, trackLeft = 0;
     let lastW = 0;
     let target = 0, smoothY = 0, raf = 0, lastChapter = -1, lastActive = -1;
@@ -86,7 +91,11 @@ export default function Hero() {
       trackLeft = L0 + vidW + gap;
       const trackW = EVENTS.length * cw + (EVENTS.length - 1) * gap;
       maxX = Math.max(0, trackLeft + trackW + L0 - vw);
+      // phones: scroll far enough that the last card ends up centred, and track the centred card
+      cw0 = cw; pitch = cw + gap; isMob = mobile; trackW0 = trackW;
+      if (mobile) maxX = Math.max(0, trackLeft + (EVENTS.length - 1) * pitch + cw / 2 - vw / 2);
       p1Len = vh * 0.9;
+      geo.current = { p1Len, stride: (maxX + 1) / EVENTS.length };
       setTotal(vh + p1Len + maxX + vh * 0.15);
       if (track.current) track.current.style.left = `${trackLeft}px`;
     };
@@ -140,12 +149,14 @@ export default function Hero() {
       const ch = p1 < 0.5 ? 0 : x < maxX - 10 ? 1 : 2;
       if (ch !== lastChapter) { lastChapter = ch; setChapter(ch); }
       const cardStride = (EVENTS.length > 1 ? (maxX + 1) / (EVENTS.length) : 1);
-      const ai = p1 < 0.9 ? -1 : Math.min(EVENTS.length - 1, Math.floor(x / Math.max(cardStride, 1)));
+      const mobIdx = Math.round((vw / 2 + x - trackLeft - cw0 / 2) / Math.max(pitch, 1));
+      const ai = p1 < 0.9 ? -1 : isMob ? clamp(mobIdx, 0, EVENTS.length - 1) : Math.min(EVENTS.length - 1, Math.floor(x / Math.max(cardStride, 1)));
       if (ai !== lastActive) { lastActive = ai; setActive(ai); }
     };
 
+    const coarse = window.matchMedia("(hover: none)").matches;
     const loop = () => {
-      smoothY += (target - smoothY) * 0.14;
+      smoothY += (target - smoothY) * (coarse ? 1 : 0.14);
       if (Math.abs(target - smoothY) < 0.1) smoothY = target;
       apply(smoothY);
       raf = requestAnimationFrame(loop);
@@ -226,6 +237,12 @@ export default function Hero() {
     video.current?.play().catch(() => {});
   };
 
+  // jump the scroll to a given card (used by the fill layer's dots)
+  const goCard = (i: number) => {
+    const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+    window.scrollTo({ top: top + geo.current.p1Len + (i + 0.5) * geo.current.stride, behavior: "smooth" });
+  };
+
   const marqueeText = "E-SUMMIT '26 ✦ THE INVESTOR'S TABLE ✦ ";
 
   return (
@@ -293,7 +310,7 @@ export default function Hero() {
         {/* events lined up */}
         <div className="track" ref={track}>
           {EVENTS.map((ev, i) => (
-            <article key={ev.n} data-v={"ABC"[i % 3]} className={`ev ${i === active ? "on" : ""}`}>
+            <article key={ev.n} data-v={"ABC"[i % 3]} className={`ev ${i === active ? "on" : ""}`} onClick={() => openEvent(ev.n)}>
               <div className="ev-top">
                 <span>{ev.day} • {SLOTS[ev.slot].start}</span>
                 <span className="ev-tag">{ev.tag}</span>
@@ -302,11 +319,49 @@ export default function Hero() {
               <div>
                 <h3>{ev.title}</h3>
                 {ev.blurb && <p>{ev.blurb}</p>}
-                <a href="#register" className="ev-link"><span>RESERVE A SEAT</span><svg viewBox="0 0 24 24" width="15" height="15" className="ev-arrow" aria-hidden><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></a>
+                <button type="button" className="ev-link"><span>VIEW DETAILS</span><svg viewBox="0 0 24 24" width="15" height="15" className="ev-arrow" aria-hidden><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
               </div>
             </article>
           ))}
         </div>
+
+        {/* the card you are on grows to fill the screen */}
+        {(() => {
+          const ev = EVENTS[active];
+          const d = ev && DETAILS[ev.n];
+          const day = ev && DAYS.find((x) => x.label === ev.day);
+          return (
+            <div
+              className="fill"
+              style={{ "--ac": d?.accent ?? "#e5d7c5" } as React.CSSProperties}
+            >
+              {ev && d && (
+                <div className="fill-in" key={ev.n} onClick={() => openEvent(ev.n)}>
+                  <Backdrop fx={d.fx} />
+                  <span className="fill-num" aria-hidden>{String(active + 1).padStart(2, "0")}</span>
+                  <div className="fill-copy">
+                    <p className="fill-kind"><b>{String(active + 1).padStart(2, "0")}</b> / {EVENTS.length} <span>{d.kind}</span></p>
+                    <h3 className="fill-title">{ev.title}</h3>
+                    <p className="fill-desc">{d.desc}</p>
+                    <div className="fill-chips">
+                      <span>{day?.date} · {day?.weekday}</span>
+                      <span>{SLOTS[ev.slot].time}</span>
+                    </div>
+                    <span className="fill-cta">
+                      TAP FOR DETAILS &amp; {d.form ? "JOIN" : "TIMINGS"}
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
+                  </div>
+                </div>
+              )}
+              <div className="fill-dots">
+                {EVENTS.map((x, i) => (
+                  <button key={x.n} className={i === active ? "on" : ""} onClick={() => goCard(i)} aria-label={`Go to ${x.title}`} />
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         <Navbar active="home">
           <VolumeControl volume={volume} muted={muted} onVolume={setVolume} onMuted={setMuted} />

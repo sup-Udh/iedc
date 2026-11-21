@@ -2,14 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Navbar from "@/components/Navbar";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  CONTACT, MENU, MISSION, ORG, PEOPLE, PHILOSOPHY, SOCIALS, STORY, TIMELINE, VALUES, VISION,
+  CONTACT, MENU, MISSION, ORG, PHILOSOPHY, SOCIALS, STORY, SUMMITS, VALUES, VISION,
 } from "@/lib/aboutContent";
 import { Label, Stamp, Words } from "./primitives";
-import People from "./People";
 import Ecosystem from "./Ecosystem";
+import Sponsors from "./Sponsors";
 
 const STAMP_TEXT = "ENTREPRENEURSHIP • INNOVATION • COLLABORATION • E-SUMMIT '26 • ";
 
@@ -113,25 +114,6 @@ export default function About() {
     return () => { window.removeEventListener("load", r); mm.revert(); };
   }, []);
 
-  // top bar colour follows whichever themed section is under it
-  useEffect(() => {
-    const bar = root.current?.querySelector<HTMLElement>(".topbar");
-    if (!bar) return;
-    let raf = 0;
-    const check = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const secs = Array.from(root.current!.querySelectorAll<HTMLElement>("[data-theme]"));
-        const hit = secs.filter((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; }).pop();
-        bar.classList.toggle("on-dark", hit?.dataset.theme === "dark");
-      });
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); cancelAnimationFrame(raf); };
-  }, []);
-
   // fit the opening headline to the viewport width, whatever font actually rendered
   useLayoutEffect(() => {
     const t = root.current?.querySelector<HTMLElement>(".open-title");
@@ -173,16 +155,12 @@ export default function About() {
       <div className="grain" aria-hidden />
       <div className="progress" aria-hidden><i /></div>
 
-      {/* ── minimal top bar ── */}
-      <header className="topbar">
-        <Link href="/" className="tb-mark" aria-label="E-SUMMIT '26 home">
-          <svg viewBox="0 0 44 44" aria-hidden><path d="M22 6 L38 22 L22 38 L6 22 Z" fill="currentColor" /><text x="22" y="28" textAnchor="middle" fontSize="16" fontWeight="700" style={{ fontFamily: "var(--serif)", fill: "var(--tb-bg)" }}>E</text></svg>
-        </Link>
-        <span className="tb-est lbl">EST. {ORG.est}</span>
-        <button className="tb-menu lbl" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu}>
-          MENU <i /><i />
+      {/* ── shared site navbar (same as home) + section menu ── */}
+      <Navbar active="about" fixed>
+        <button className="nav-sections" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-expanded={menu}>
+          <span>SECTIONS</span><i /><i />
         </button>
-      </header>
+      </Navbar>
 
       {menu && (
         <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
@@ -198,14 +176,14 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <p className="lbl menu-foot">{ORG.cell} · {ORG.college}</p>
+          <p className="lbl menu-foot">{ORG.abbr} · {ORG.college}</p>
         </div>
       )}
 
       {/* ══════════ 01 OPENING ══════════ */}
       <section className="open" data-theme="light">
         <div className="open-meta">
-          <span className="lbl o-a">{ORG.cell}</span>
+          <span className="lbl o-a">{ORG.abbr} · {ORG.college.replace("Dayananda Sagar College of Engineering", "DSCE")}</span>
           <span className="lbl o-b">{ORG.city}, India</span>
         </div>
         <h1 className="open-title" aria-label="About us">
@@ -230,7 +208,7 @@ export default function About() {
       {/* ══════════ 02 STORY ══════════ */}
       <section className="story" id="story" data-theme="light">
         <aside className="story-side">
-          <div className="meta-block" data-fade><Label>Our story</Label><p>{ORG.cell}<br />{ORG.college}</p></div>
+          <div className="meta-block" data-fade><Label>Our story</Label><p>{ORG.cell} ({ORG.abbr})<br />{ORG.college}</p></div>
           <div className="meta-block" data-fade><Label>Our purpose</Label><p>{STORY.purpose}</p></div>
           <div className="meta-block" data-fade><Label>Social links</Label>
             <p>{SOCIALS.map((s) => (<a key={s.label} href={s.href} className="ulink">{s.label} ↗</a>))}</p></div>
@@ -252,16 +230,6 @@ export default function About() {
             <circle cx="200" cy="200" r="14" fill="#6C2933" />
           </svg>
         </div>
-      </section>
-
-      {/* ══════════ 03 PEOPLE ══════════ */}
-      <section className="people" id="people" data-theme="light">
-        <div className="people-head">
-          <Label>Our people</Label>
-          <Words text={"The people\nbehind the\npossibilities."} as="h2" className="people-title" />
-          <p className="people-sub" data-fade>Every idea begins with people who are willing to build something.</p>
-        </div>
-        <People />
       </section>
 
       {/* ══════════ 04 PHILOSOPHY ══════════ */}
@@ -301,32 +269,62 @@ export default function About() {
         </div>
       </section>
 
-      {/* ══════════ 06 JOURNEY ══════════ */}
+      {/* ══════════ 06 JOURNEY — previous summits ══════════ */}
       <section className="journey" id="journey">
         <div className="journey-head" data-theme="light">
-          <Label>Our journey</Label>
+          <Label>Previous summits</Label>
           <Words text={"Everything\nstarts\nsomewhere."} as="h2" className="journey-title" />
+          <div className="sm-totals" data-fade>
+            <div><b>{SUMMITS.length - 1}</b><span>Summits so far</span></div>
+            <div><b>4,300+</b><span>Combined attendance</span></div>
+            <div><b>2022</b><span>First edition</span></div>
+          </div>
         </div>
-        {TIMELINE.map((t, i) => {
+        {SUMMITS.map((t, i) => {
           const dark = i % 2 === 1;
-          const person = PEOPLE[t.image % PEOPLE.length];
           return (
-            <div key={i} className={`tl-band ${dark ? "dark" : "light"} ${i % 2 ? "flip" : ""}`} data-theme={dark ? "dark" : "light"}>
+            <div key={t.year} className={`tl-band ${dark ? "dark" : "light"} ${i % 2 ? "flip" : ""}`} data-theme={dark ? "dark" : "light"}>
               <div className="tl-line" aria-hidden><i /><b className="tl-node" /></div>
               <div className="tl-year" data-parallax="0.18">{t.year}</div>
               <div className="tl-body">
                 <Label>{String(i + 1).padStart(2, "0")} — {t.label}</Label>
-                <p data-fade>{t.text}</p>
+                <p className="sm-dates lbl" data-fade>{t.dates}</p>
+                <div className="sm-stats" data-fade>
+                  {t.stats.map((st) => (<div key={st.l}><b>{st.n}</b><span>{st.l}</span></div>))}
+                </div>
+                {t.text.map((para, k) => (<p key={k} data-fade>{para}</p>))}
+                {t.year === "2026" && <Link href="/" className="cl-cta sm-cta">See the 2026 timetable <span>→</span></Link>}
               </div>
-              <div className="tl-img" data-clip data-parallax="-0.1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={person.image} alt="" style={{ objectPosition: i % 2 ? person.focus2 : person.focus }} />
-                <span className="tone" />
-              </div>
+              {t.groups.length > 0 && (
+                <div className="sm-detail">
+                  {t.groups.map((g) => (
+                    <div key={g.title} className="sm-group" data-fade>
+                      <h3 className="lbl">{g.title}</h3>
+                      {g.chips ? (
+                        <ul className="sm-chips">{g.items.map((it) => (<li key={it.t}>{it.t}</li>))}</ul>
+                      ) : (
+                        <ul className="sm-list">
+                          {g.items.map((it) => (
+                            <li key={it.t}>
+                              <span className="sm-t">{it.t}</span>
+                              {it.d && <span className="sm-d">{it.d}</span>}
+                              {it.m && <span className="sm-m">{it.m}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                  {t.note && <p className="sm-note" data-fade>{t.note}</p>}
+                </div>
+              )}
             </div>
           );
         })}
       </section>
+
+      {/* ══════════ SPONSORS ══════════ */}
+      <Sponsors />
 
       {/* ══════════ 07 ECOSYSTEM ══════════ */}
       <section className="ecosystem" id="ecosystem" data-theme="light">
@@ -358,14 +356,6 @@ export default function About() {
 
       {/* ══════════ 09 CLOSING ══════════ */}
       <section className="closing" data-theme="dark">
-        <div className="cl-photo" aria-hidden data-parallax="0.15">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PEOPLE[PEOPLE.length - 1].image} alt="" style={{ objectPosition: PEOPLE[PEOPLE.length - 1].focus }} />
-        </div>
-        <div className="cl-circle" aria-hidden data-parallax="-0.2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PEOPLE[0].image} alt="" style={{ objectPosition: PEOPLE[0].focus2, transform: `scale(${PEOPLE[0].zoom2})` }} />
-        </div>
         <Stamp size={150} text={STAMP_TEXT} className="cl-stamp" />
         <div className="cl-body">
           <Words text={"We’re not just here\nto talk about ideas."} as="h2" className="cl-t1" />
@@ -381,7 +371,7 @@ export default function About() {
         <i className="rule light" data-line />
         <div className="foot-grid">
           <div><Label>Organised by</Label><p>{ORG.cell}<br />{ORG.college}<br />{ORG.city}</p></div>
-          <div><Label>Quick links</Label><p><Link href="/" className="ulink">Home</Link><a href="#story" className="ulink">Our story</a><a href="#people" className="ulink">People</a><a href="#journey" className="ulink">Journey</a></p></div>
+          <div><Label>Quick links</Label><p><Link href="/" className="ulink">Home</Link><a href="#story" className="ulink">Our story</a><a href="#sponsors" className="ulink">Sponsors</a><a href="#journey" className="ulink">Summits</a></p></div>
           <div><Label>Social</Label><p>{SOCIALS.map((s) => (<a key={s.label} href={s.href} className="ulink">{s.label} ↗</a>))}</p></div>
           <div><Label>Contact</Label><p>{CONTACT.email}<br />{CONTACT.phone}<br />{CONTACT.address}</p></div>
         </div>

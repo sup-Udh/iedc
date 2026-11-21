@@ -1,15 +1,16 @@
 // ─────────────────────────────────────────────────────────────
 // EDIT ME — all copy, people, links and placeholders for /about.
-// Nothing here is a verified fact unless you replace it: founding
-// year, dates, bios and contact details are placeholders.
+// Summit history comes from "previous summit.txt". Founder roles/bios,
+// social links and contact details are still placeholders.
 // ─────────────────────────────────────────────────────────────
 
 export const ORG = {
   short: "E-SUMMIT '26",
-  cell: "Entrepreneurship Cell",
+  cell: "Innovation & Entrepreneurship Development Cell",
+  abbr: "IEDC",
   college: "Dayananda Sagar College of Engineering",
   city: "Bengaluru",
-  est: "20XX", // ← founding year (placeholder)
+  est: "2022", // first summit on record
 };
 
 export const SOCIALS = [
@@ -34,43 +35,6 @@ export const STORY = {
   ],
 };
 
-export type Person = {
-  name: string; // first name used as the oversized typographic layer
-  role: string;
-  bio: string;
-  social: { label: string; href: string };
-  image: string;
-  /** object-position for the main crop (keeps the face in frame) */
-  focus: string;
-  /** object-position + zoom for the secondary crop */
-  focus2: string;
-  zoom2: number;
-};
-
-// Names are taken from the supplied file names (sash.jpg, vansh.jpeg) — replace with full names.
-export const PEOPLE: Person[] = [
-  {
-    name: "Sash",
-    role: "Role — edit me",
-    bio: "Add a short biography: what they built, why they joined the Entrepreneurship Cell, and what they want people to take away from E-SUMMIT.",
-    social: { label: "LinkedIn", href: "#" },
-    image: "/founders/sash.jpg",
-    focus: "36% 48%",
-    focus2: "36% 52%",
-    zoom2: 1.7,
-  },
-  {
-    name: "Vansh",
-    role: "Role — edit me",
-    bio: "Add a short biography: their journey, their focus inside the cell, and the one idea that shaped how the summit works.",
-    social: { label: "Instagram", href: "#" },
-    image: "/founders/vansh.jpeg",
-    focus: "37% 40%",
-    focus2: "44% 38%",
-    zoom2: 1.9,
-  },
-];
-
 export const PHILOSOPHY = [
   { line: "Think big.", note: "Start with the version nobody dares to say aloud." },
   { line: "Question everything.", note: "Assumptions are only borrowed beliefs." },
@@ -82,12 +46,190 @@ export const MISSION =
 export const VISION =
   "To inspire the next generation of entrepreneurs and innovators through an ecosystem built on creativity, knowledge and meaningful connections.";
 
-export const TIMELINE = [
-  { year: "20XX", label: "Founding", text: "Placeholder — describe how the Entrepreneurship Cell began.", image: 0 },
-  { year: "20XX", label: "Early initiatives", text: "Placeholder — the first workshops, talks and experiments.", image: 1 },
-  { year: "20XX", label: "Community growth", text: "Placeholder — how the community of builders expanded.", image: 0 },
-  { year: "20XX", label: "Major activities", text: "Placeholder — flagship events and programmes.", image: 1 },
-  { year: "2026", label: "E-SUMMIT '26", text: "Bengaluru · 01–03 December 2026 — the Investor's Table.", image: 1 },
+export type SummitItem = { t: string; d?: string; m?: string };
+export type SummitGroup = { title: string; items: SummitItem[]; chips?: boolean };
+export type Summit = {
+  year: string;
+  label: string;
+  dates: string;
+  stats: { n: string; l: string }[];
+  text: string[];
+  groups: SummitGroup[];
+  note?: string;
+};
+
+/** chronological: rendered top to bottom as the journey */
+export const SUMMITS: Summit[] = [
+  {
+    year: "2022",
+    label: "E-SUMMIT '22",
+    dates: "15–16 June 2022 · 2 days",
+    stats: [
+      { n: "~1,800", l: "Footfall" },
+      { n: "64,000", l: "Impressions" },
+      { n: "700+", l: "At speaker sessions" },
+    ],
+    text: [
+      "The inauguration began at 9:00 AM on 15 June with Guest of Honour Mr. Roshan Ray, alumnus, founder of Seed Paper India and Shark Tank India finalist, in the presence of Dr. C P S Prakash (Principal, DSCE), Dr. Galiswamy (Secretary, DSI) and Dr. Suma V (Faculty Coordinator, IEDC-DSCE).",
+      "A two-day entrepreneurial mega-fest that drew students from DSCE and colleges across Bangalore into entrepreneurship and leadership-building activities.",
+    ],
+    groups: [
+      {
+        title: "Speaker sessions · Day 1 · PC Sagar Auditorium",
+        items: [
+          { t: "Roshan Ray", d: "Founder, Seed Paper India · Shark Tank India finalist · alumnus", m: "10:00 AM" },
+          { t: "Mukesh Kumar", d: "Founder, Digitafly.com · VP, BridgeLabz · alumnus", m: "11:05 AM" },
+        ],
+      },
+      {
+        title: "Interview sessions · Day 2",
+        items: [
+          { t: "Aura with Author", d: "Sandhya Mendonca, founder of Raintree Media, TEDx speaker and author of ‘Disrupt and Conquer’" },
+          { t: "Assemble with Avalon", d: "Shashank Udupa (COO) and Abhinav Arora (CMO), Avalon Labs", m: "3:30 PM" },
+        ],
+      },
+      {
+        title: "Workshops",
+        items: [
+          { t: "Web 3.0 / NFT", d: "Mr. Sagar, MKTM Pvt. Ltd. Blockchain basics and minting your own NFT" },
+          { t: "Crypto", d: "Mr. Gautam, Crypto Capable. How crypto works and ways to mine it" },
+          { t: "Digital Marketing", d: "Powered by Axon Labs. Ad craft, email writing, social media" },
+          { t: "Stock Market", d: "Sponsored by Anastrat. Trading vs investing, reading candles" },
+        ],
+      },
+      {
+        title: "Activities · participants",
+        items: [
+          { t: "IPL Auctions", m: "88" },
+          { t: "Squid Games", m: "78" },
+          { t: "Hunterpreneur", m: "75" },
+          { t: "Gangs of Wasseypur", m: "60" },
+          { t: "Hunger Games", m: "58" },
+          { t: "Harry Potter", m: "53" },
+          { t: "NFT", m: "51" },
+          { t: "Shark’s Den", m: "35" },
+          { t: "Mockstock", m: "22" },
+        ],
+      },
+    ],
+    note: "Startup Expo: a platform for early-stage startups to showcase products and build connections.",
+  },
+  {
+    year: "2023",
+    label: "E-SUMMIT '23",
+    dates: "13–15 December 2023 · 3 days",
+    stats: [{ n: "800", l: "Participants" }, { n: "3", l: "Days" }],
+    text: [
+      "IEDC, DSCE hosted E-Summit ’23 as a mega-event of workshops, panel discussions and hands-on training sessions on critical and creative thinking, alongside competitions built to bring out the innovation and entrepreneurship qualities in students.",
+      "800 participants took part, and many went home with prizes and memories for a lifetime.",
+    ],
+    groups: [
+      { title: "Format", chips: true, items: [{ t: "Workshops" }, { t: "Panel discussions" }, { t: "Hands-on training" }, { t: "Competitions" }] },
+    ],
+  },
+  {
+    year: "2024",
+    label: "E-SUMMIT '24",
+    dates: "2–5 December 2024",
+    stats: [{ n: "1,200+", l: "Participants" }, { n: "8", l: "Competitions & events" }],
+    text: [
+      "A flagship event by IEDC bringing students, faculty and industry leaders together to foster entrepreneurial spirit at DSCE. Discussions, workshops and competitions ran across the summit, which opened on 2 December with key speakers.",
+      "Several student entrepreneurs registered their startups at the summit.",
+    ],
+    groups: [
+      {
+        title: "Inaugural speakers",
+        items: [
+          { t: "Sam Jaikumar", d: "Ministry of Education Innovation Cell" },
+          { t: "Ashik S V", d: "Alumnus · founder, Panjuli Labs" },
+        ],
+      },
+      {
+        title: "Talks & workshops",
+        items: [
+          { t: "Mayank B. Nagori", d: "Founder, Gud Gum. Talk on the entrepreneurial journey" },
+          { t: "Biraja Rout", d: "CEO, Biggies Burger. Talk on the entrepreneurial journey" },
+          { t: "Salman Qureshi", d: "Zerodha. Personal finance workshop" },
+          { t: "Pavan Soni", d: "IIM Bangalore. Design thinking workshop" },
+        ],
+      },
+      {
+        title: "Competitions & events",
+        chips: true,
+        items: [
+          { t: "Mockstock" }, { t: "IPL Auctions" }, { t: "Blitz’24 Hackathon" }, { t: "Valorant" },
+          { t: "Corporate Strategy Challenge" }, { t: "Junior Carnival" }, { t: "Internship Gateway" }, { t: "Pitch Perfected" },
+        ],
+      },
+      {
+        title: "Student startups registered",
+        items: [
+          { t: "Tilak Sagar", d: "7th Sem, BT" },
+          { t: "Omkar Rajesh", d: "7th Sem, CSD" },
+          { t: "Kaasif Miraj", d: "7th Sem, AIML" },
+          { t: "Kaustubh Kulkarni", d: "5th Sem, ECE" },
+        ],
+      },
+    ],
+  },
+  {
+    year: "2025",
+    label: "E-SUMMIT '25",
+    dates: "The 2025 edition",
+    stats: [{ n: "500+", l: "Students" }, { n: "5", l: "Competitions" }],
+    text: [
+      "A dynamic platform for presenting ideas that turn existing challenges into opportunities for positive change. Over 500 students showcased startup ideas and entrepreneurial solutions.",
+      "Competitions were designed to sharpen idea pitching, strategic thinking, branding and business acumen. Winners received certificates and tokens of appreciation.",
+    ],
+    groups: [
+      { title: "Competitions", chips: true, items: [{ t: "Pitch Perfected" }, { t: "Budget Bingo" }, { t: "Brand It Better" }, { t: "Trading Verse" }, { t: "Startup Auction" }] },
+    ],
+  },
+  {
+    year: "2026",
+    label: "E-SUMMIT '26",
+    dates: "01–03 December 2026 · Bengaluru",
+    stats: [{ n: "3", l: "Days" }, { n: "18", l: "Sessions" }],
+    text: ["The Investor’s Table. Three days of pitches, simulations, speakers and a seat for everyone who wants to build."],
+    groups: [],
+  },
+];
+
+/** logos live in /public/sponsors (cropped from sponsers.jpg) */
+export const SPONSORS = [
+  { name: "Zerodha", logo: "/sponsors/zerodha.png" },
+  { name: "GeeksforGeeks", logo: "/sponsors/geeksforgeeks.png" },
+  { name: "EKSA", logo: "/sponsors/eksa.png" },
+  { name: "Plum", logo: "/sponsors/plum.png" },
+  { name: "Starbucks", logo: "/sponsors/starbucks.png" },
+  { name: "Pizza Hut", logo: "/sponsors/pizza-hut.png" },
+  { name: "India Sweet House", logo: "/sponsors/india-sweet-house.png" },
+  { name: "Unibic", logo: "/sponsors/unibic.png" },
+  { name: "The Body Shop", logo: "/sponsors/the-body-shop.png" },
+  { name: "Scuzo Dessert Café", logo: "/sponsors/scuzo.png" },
+  { name: "Under25", logo: "/sponsors/under25.png" },
+  { name: "Monster Energy", logo: "/sponsors/monster-energy.png" },
+  { name: "Bounce", logo: "/sponsors/bounce.png" },
+];
+
+/** 2022 sponsors from the summit report, plus the organisations behind our speakers, workshop hosts and guests */
+export const PARTNERS = [
+  { name: "Stockgrow", role: "Event sponsor", year: "’22" },
+  { name: "Axon Labs", role: "Workshop sponsor", year: "’22" },
+  { name: "Anastrat", role: "Workshop sponsor", year: "’22" },
+  { name: "Seed Paper India", role: "Guest of Honour", year: "’22" },
+  { name: "Avalon Labs", role: "Speaker session", year: "’22" },
+  { name: "Raintree Media", role: "Speaker session", year: "’22" },
+  { name: "BridgeLabz", role: "Speaker session", year: "’22" },
+  { name: "Digitafly", role: "Speaker session", year: "’22" },
+  { name: "MKTM Pvt. Ltd.", role: "Web 3.0 workshop", year: "’22" },
+  { name: "Crypto Capable", role: "Crypto workshop", year: "’22" },
+  { name: "Zerodha", role: "Finance workshop", year: "’24" },
+  { name: "IIM Bangalore", role: "Design thinking", year: "’24" },
+  { name: "Ministry of Education Innovation Cell", role: "Inaugural speaker", year: "’24" },
+  { name: "Panjuli Labs", role: "Inaugural speaker", year: "’24" },
+  { name: "Gud Gum", role: "Founder talk", year: "’24" },
+  { name: "Biggies Burger", role: "Founder talk", year: "’24" },
 ];
 
 export const ECOSYSTEM = [
@@ -112,9 +254,9 @@ export const VALUES = [
 export const MENU = [
   { label: "Home", href: "/" },
   { label: "Our Story", href: "#story" },
-  { label: "People", href: "#people" },
   { label: "Philosophy", href: "#philosophy" },
-  { label: "Journey", href: "#journey" },
+  { label: "Summits", href: "#journey" },
+  { label: "Sponsors", href: "#sponsors" },
   { label: "Ecosystem", href: "#ecosystem" },
   { label: "Values", href: "#values" },
 ];
