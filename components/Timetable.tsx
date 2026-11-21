@@ -141,6 +141,7 @@ export default function Timetable() {
                 <h3 id={`${d.id}-h`}><span className="tt-dlabel">DAY</span><span className="tt-dnum">{d.label.slice(4)}</span><em>{d.theme}</em></h3>
               </div>
 
+              <p className="tt-swipe" aria-hidden><span>{evs.length} sessions</span><b>SWIPE <i>→</i></b></p>
               <div className="tt-slots">
                 {slots.map((sl, si) => (
                   <div key={sl.id}>

@@ -1078,3 +1078,23 @@ html::-webkit-scrollbar { display: none; width: 0; }
 @media (max-width: 860px) { .sidescroll { top: 70px; bottom: 12px; width: 32px; } }
 @media (prefers-reduced-motion: reduce) { .sidescroll, .ss-thumb, .ss-tip { transition: none; } }
 .sidescroll, .sidescroll * { user-select: none; -webkit-user-select: none; }
+
+/* ===== phones: swipe left/right instead of scrolling down ===== */
+@media (max-width: 860px) {
+  .stage { touch-action: pan-y; }
+
+  .tt-days .tt-slots { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; margin-inline: -16px; padding: 6px 16px 22px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y; align-items: stretch; }
+  .tt-days .tt-slots::-webkit-scrollbar { display: none; }
+  .tt-days .tt-slots::before { display: none; }
+  .tt-days .tt-slots > div, .tt-days .tt-slot-row, .tt-days .tt-grid, .tt-days .tt-slot { display: contents; }
+  .tt-days .tt-slot-time, .tt-days .tt-lunch { display: none; }
+  .tt-days .tt-card { flex: 0 0 min(82vw, 340px); width: min(82vw, 340px); min-height: 270px; scroll-snap-align: center; }
+  .tt-days .tt-card h4 { font-size: clamp(22px, 6.4vw, 28px); }
+  .tt-swipe { display: flex; justify-content: space-between; align-items: center; margin: -2vh 0 14px; font: 600 10.5px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--th-l, currentColor); opacity: 0.85; }
+  .tt-swipe b { font-weight: 700; display: inline-flex; gap: 6px; }
+  .tt-swipe i { font-style: normal; display: inline-block; animation: swipeNudge 1.6s ease-in-out infinite; }
+}
+@keyframes swipeNudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
+@media (min-width: 861px) { .tt-swipe { display: none; } }
+@media (max-width: 860px) { .tt-days { grid-template-columns: minmax(0, 1fr); } .tt-day { min-width: 0; } }
+@media (max-width: 860px) { .tt-days .tt-slots { width: calc(100% + 32px); max-width: none; margin-left: -16px; margin-right: 0; } }

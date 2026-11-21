@@ -33,7 +33,7 @@ export default function Hero() {
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(0.6);
   const mutedRef = useRef(true);
-  const geo = useRef({ p1Len: 0, stride: 1 });
+  const geo = useRef({ p1Len: 0, stride: 1, maxX: 0, trackLeft: 0, pitch: 1, cw: 0, vw: 0, mobile: false });
 
   // ---------- mouse parallax + tagline glow ----------
   useEffect(() => {
@@ -95,7 +95,7 @@ export default function Hero() {
       cw0 = cw; pitch = cw + gap; isMob = mobile; trackW0 = trackW;
       if (mobile) maxX = Math.max(0, trackLeft + (EVENTS.length - 1) * pitch + cw / 2 - vw / 2);
       p1Len = vh * 0.9;
-      geo.current = { p1Len, stride: (maxX + 1) / EVENTS.length };
+      geo.current = { p1Len, stride: (maxX + 1) / EVENTS.length, maxX, trackLeft, pitch: cw + gap, cw, vw, mobile };
       setTotal(vh + p1Len + maxX + vh * 0.15);
       if (track.current) track.current.style.left = `${trackLeft}px`;
     };
@@ -237,11 +237,70 @@ export default function Hero() {
     video.current?.play().catch(() => {});
   };
 
+  // phones: swipe left/right on the stage to move through the events (page scroll follows the finger)
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let sx = 0, sy = 0, lx = 0, mode: "" | "h" | "v" = "", snap = 0;
+    const range = () => {
+      const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+      const s = window.scrollY - top;
+      return s >= geo.current.p1Len * 0.55 && s <= geo.current.p1Len + geo.current.maxX + 40;
+    };
+    const start = (e: TouchEvent) => {
+      if (window.innerWidth >= 860) return;
+      window.clearTimeout(snap);
+      sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; mode = "";
+    };
+    const move = (e: TouchEvent) => {
+      if (window.innerWidth >= 860 || !range()) return;
+      const t = e.touches[0];
+      if (!mode) {
+        const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+        if (dx < 8 && dy < 8) return;
+        mode = dx > dy * 1.2 ? "h" : "v";
+      }
+      if (mode !== "h") return;
+      window.scrollBy({ top: (lx - t.clientX) * 1.0, behavior: "instant" as ScrollBehavior });
+      lx = t.clientX;
+    };
+    const end = () => {
+      if (mode !== "h") return;
+      mode = "";
+      snap = window.setTimeout(() => {
+        const g = geo.current;
+        const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+        const x = window.scrollY - top - g.p1Len;
+        const i = Math.round((g.vw / 2 + x - g.trackLeft - g.cw / 2) / Math.max(g.pitch, 1));
+        goCardRef.current(Math.min(EVENTS.length - 1, Math.max(0, i)));
+      }, 120);
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: true });
+    el.addEventListener("touchend", end, { passive: true });
+    el.addEventListener("touchcancel", end, { passive: true });
+    return () => {
+      window.clearTimeout(snap);
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+    };
+  }, []);
+
   // jump the scroll to a given card (used by the fill layer's dots)
+  const goCardRef = useRef<(i: number) => void>(() => {});
+  const activeRef = useRef(-1);
+  activeRef.current = active;
   const goCard = (i: number) => {
     const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-    window.scrollTo({ top: top + geo.current.p1Len + (i + 0.5) * geo.current.stride, behavior: "smooth" });
+    const g = geo.current;
+    // phones: centre card i on screen; desktop: evenly spaced stops
+    const x = g.mobile ? g.trackLeft + i * g.pitch + g.cw / 2 - g.vw / 2 : (i + 0.5) * g.stride;
+    window.scrollTo({ top: top + g.p1Len + Math.min(Math.max(x, 0), g.maxX), behavior: "smooth" });
   };
+
+  goCardRef.current = goCard;
 
   const marqueeText = "E-SUMMIT '26 ✦ THE INVESTOR'S TABLE ✦ ";
 
