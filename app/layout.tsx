@@ -3,6 +3,7 @@ import { Bodoni_Moda, Montserrat } from "next/font/google";
 import "./globals.css";
 import Preloader from "@/components/Preloader";
 import SideScroll from "@/components/SideScroll";
+import { Analytics } from "@vercel/analytics/next";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Preloader />
         {children}
         <SideScroll />
+        <Analytics />
       </body>
     </html>
   );
