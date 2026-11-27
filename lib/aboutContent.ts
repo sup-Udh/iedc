@@ -13,15 +13,7 @@ export const ORG = {
   est: "2022", // first summit on record
 };
 
-export const SOCIALS = [
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-  { label: "YouTube", href: "#" },
-];
-
 export const CONTACT = {
-  email: "hello@your-domain.com", // ← placeholder
-  phone: "+91 00000 00000", // ← placeholder
   address: "Dayananda Sagar College of Engineering, Bengaluru",
 };
 

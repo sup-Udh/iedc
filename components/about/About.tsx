@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  CONTACT, MENU, MISSION, ORG, PHILOSOPHY, SOCIALS, STORY, SUMMITS, VALUES, VISION,
+  CONTACT, MENU, MISSION, ORG, PHILOSOPHY, STORY, SUMMITS, VALUES, VISION,
 } from "@/lib/aboutContent";
 import { Label, Stamp, Words } from "./primitives";
 import Ecosystem from "./Ecosystem";
@@ -210,9 +210,6 @@ export default function About() {
         <aside className="story-side">
           <div className="meta-block" data-fade><Label>Our story</Label><p>{ORG.cell} ({ORG.abbr})<br />{ORG.college}</p></div>
           <div className="meta-block" data-fade><Label>Our purpose</Label><p>{STORY.purpose}</p></div>
-          <div className="meta-block" data-fade><Label>Social links</Label>
-            <p>{SOCIALS.map((s) => (<a key={s.label} href={s.href} className="ulink">{s.label} ↗</a>))}</p></div>
-          <div className="meta-block" data-fade><Label>Contact</Label><p>{CONTACT.email}<br />{CONTACT.phone}</p></div>
         </aside>
         <div className="story-main">
           <i className="rule" data-line />
@@ -372,8 +369,7 @@ export default function About() {
         <div className="foot-grid">
           <div><Label>Organised by</Label><p>{ORG.cell}<br />{ORG.college}<br />{ORG.city}</p></div>
           <div><Label>Quick links</Label><p><Link href="/" className="ulink">Home</Link><a href="#story" className="ulink">Our story</a><a href="#sponsors" className="ulink">Sponsors</a><a href="#journey" className="ulink">Summits</a></p></div>
-          <div><Label>Social</Label><p>{SOCIALS.map((s) => (<a key={s.label} href={s.href} className="ulink">{s.label} ↗</a>))}</p></div>
-          <div><Label>Contact</Label><p>{CONTACT.email}<br />{CONTACT.phone}<br />{CONTACT.address}</p></div>
+          <div><Label>Venue</Label><p>{CONTACT.address}</p></div>
         </div>
         <i className="rule light" />
         <p className="foot-small lbl">© 2026 {ORG.short} · {ORG.cell} · Bengaluru</p>
