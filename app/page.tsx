@@ -10,7 +10,7 @@ export default function Page() {
       <section className="next-section" id="register">
         <p className="meta">03 // DEAL MANIFEST</p>
         <h2>Take your seat at the table.</h2>
-        <a href="#top" className="btn primary" style={{ justifySelf: "center" }}>BE PART OF THE SUMMIT →</a>
+        <a href="#timetable" className="btn primary" style={{ justifySelf: "center" }}>PICK YOUR EVENTS →</a>
       </section>
       <EventModal />
     </main>

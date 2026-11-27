@@ -18,6 +18,7 @@ export default function Navbar({
         <Link href="/about" className={active === "about" ? "on" : ""}>About</Link>
       </nav>
       <div className="nav-right">
+        <Link href="/#timetable" className="nav-m-join">JOIN</Link>
         <Link href={active === "home" ? "/about" : "/"} className="nav-m-link">{active === "home" ? "ABOUT" : "HOME"}</Link>
         {children}
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { openEvent } from "@/components/EventModal";
+import { DETAILS } from "@/lib/eventDetails";
 import { DAYS, EVENTS, SLOTS, type EventItem, type SlotId } from "@/lib/schedule";
 
 // each day sits on its own environment; cards alternate light / burgundy / dark against it
@@ -14,6 +15,7 @@ const ORDER: SlotId[] = ["am", "am1", "am2", "pm"];
 
 function EventCard({ ev, v }: { ev: EventItem; v: "A" | "B" | "C" }) {
   const ref = useRef<HTMLElement>(null);
+  const form = DETAILS[ev.n]?.form;
   const onMove = (e: React.PointerEvent) => {
     const el = ref.current;
     if (!el) return;
@@ -30,12 +32,30 @@ function EventCard({ ev, v }: { ev: EventItem; v: "A" | "B" | "C" }) {
       <span className="tt-n" aria-hidden>{ev.n}</span>
       <h4>{ev.title}</h4>
       {ev.blurb && <p>{ev.blurb}</p>}
-      <button type="button" className="tt-link">
-        <span>VIEW DETAILS</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
-          <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <div className="tt-actions">
+        {form && (
+          <a
+            className="tt-join"
+            href={form}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span>JOIN NOW</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+              <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+        )}
+        <button type="button" className="tt-link">
+          <span>{form ? "DETAILS" : "VIEW DETAILS"}</span>
+          {!form && (
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+              <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      </div>
     </article>
   );
 }
@@ -141,7 +161,6 @@ export default function Timetable() {
                 <h3 id={`${d.id}-h`}><span className="tt-dlabel">DAY</span><span className="tt-dnum">{d.label.slice(4)}</span><em>{d.theme}</em></h3>
               </div>
 
-              <p className="tt-swipe" aria-hidden><span>{evs.length} sessions</span><b>SWIPE <i>→</i></b></p>
               <div className="tt-slots">
                 {slots.map((sl, si) => (
                   <div key={sl.id}>

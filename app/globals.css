@@ -1079,22 +1079,57 @@ html::-webkit-scrollbar { display: none; width: 0; }
 @media (prefers-reduced-motion: reduce) { .sidescroll, .ss-thumb, .ss-tip { transition: none; } }
 .sidescroll, .sidescroll * { user-select: none; -webkit-user-select: none; }
 
-/* ===== phones: swipe left/right instead of scrolling down ===== */
-@media (max-width: 860px) {
-  .stage { touch-action: pan-y; }
-
-  .tt-days .tt-slots { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; margin-inline: -16px; padding: 6px 16px 22px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y; align-items: stretch; }
-  .tt-days .tt-slots::-webkit-scrollbar { display: none; }
-  .tt-days .tt-slots::before { display: none; }
-  .tt-days .tt-slots > div, .tt-days .tt-slot-row, .tt-days .tt-grid, .tt-days .tt-slot { display: contents; }
-  .tt-days .tt-slot-time, .tt-days .tt-lunch { display: none; }
-  .tt-days .tt-card { flex: 0 0 min(82vw, 340px); width: min(82vw, 340px); min-height: 270px; scroll-snap-align: center; }
-  .tt-days .tt-card h4 { font-size: clamp(22px, 6.4vw, 28px); }
-  .tt-swipe { display: flex; justify-content: space-between; align-items: center; margin: -2vh 0 14px; font: 600 10.5px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--th-l, currentColor); opacity: 0.85; }
-  .tt-swipe b { font-weight: 700; display: inline-flex; gap: 6px; }
-  .tt-swipe i { font-style: normal; display: inline-block; animation: swipeNudge 1.6s ease-in-out infinite; }
+/* ===== phones: ordinary vertical scrolling (no scroll-jacking, no sideways rails) ===== */
+.m-cta, .nav-m-join { display: none; }
+.tt-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+.tt-card .tt-actions .tt-link { margin-top: 0; }
+.tt-join {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px;
+  background: var(--l-hbg); color: var(--l-hfg); font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+  box-shadow: 0 10px 26px -12px var(--c-sh); transition: transform 0.3s var(--ease), box-shadow 0.3s;
 }
-@keyframes swipeNudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
-@media (min-width: 861px) { .tt-swipe { display: none; } }
-@media (max-width: 860px) { .tt-days { grid-template-columns: minmax(0, 1fr); } .tt-day { min-width: 0; } }
-@media (max-width: 860px) { .tt-days .tt-slots { width: calc(100% + 32px); max-width: none; margin-left: -16px; margin-right: 0; } }
+.tt-join:hover { transform: translateY(-2px); }
+.tt-join svg { animation: nudge 2.4s ease-in-out infinite; }
+.tt-link { transition: transform 0.2s var(--ease), background 0.3s; }
+
+@media (max-width: 860px) {
+  /* hero = one calm full-screen intro; the page then just scrolls down */
+  .exp { height: auto !important; }
+  .stage { position: relative; height: 100svh; min-height: 540px; touch-action: auto; }
+  .vbox { width: 100% !important; height: 100% !important; transform: none !important; border-radius: 0 !important; box-shadow: none !important; }
+  .track, .fill, .marquee, .rail, .shelf, .vcap { display: none !important; }
+  .hero-ui { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  .hero-ui .scrim { background: linear-gradient(to top, rgba(22,18,25,0.94) 0%, rgba(59,27,35,0.55) 38%, rgba(22,18,25,0) 66%); }
+  .content { padding: 84px 20px calc(36px + env(safe-area-inset-bottom)); gap: 12px; }
+  .headline { font-size: clamp(40px, 13vw, 64px); }
+  .tagline { font-size: clamp(16px, 4.8vw, 22px); }
+  .kicker { font-size: 10px; }
+  .m-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; margin-top: 10px; }
+  .m-cta .btn { width: 100%; max-width: 340px; justify-content: center; min-height: 54px; font-size: 12px; letter-spacing: 0.18em; }
+  .m-cta-sub { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--linen); padding: 10px 14px; border-bottom: 1px solid rgba(229,215,197,0.4); }
+
+  /* nav stays reachable while scrolling, with Join always one tap away */
+  .nav { position: fixed; background: rgba(22,18,25,0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(238,234,238,0.08); padding-top: max(10px, env(safe-area-inset-top)); }
+  .nav-right { gap: 10px; }
+  .nav-m-link { padding: 10px 4px; }
+  .nav-m-join { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--ivory); color: var(--red); font-size: 10px; font-weight: 700; letter-spacing: 0.18em; }
+  .logo-year { display: none; }
+
+  /* timetable: single vertical column */
+  .tt { padding-top: 10vh; }
+  .tt-days .tt-card { min-height: 0; }
+  .tt-actions { margin-top: 6px; }
+  .tt-join, .tt-card .tt-link { min-height: 46px; padding: 12px 18px; font-size: 11px; }
+  .tt-join { flex: 1 1 auto; justify-content: center; }
+  .tt-rail { top: 62px; }
+  .tt-slots { gap: 28px; }
+  .tt-card:active { transform: scale(0.985); }
+
+  /* system scrollbar helper must never steal swipes: only grabbable while it is showing */
+  .sidescroll, .sidescroll.has { opacity: 0; pointer-events: none; width: 26px; }
+  .sidescroll.has.awake { opacity: 1; pointer-events: auto; }
+
+  .next-section { min-height: 70svh; padding: 0 20px; }
+  .next-section .btn { min-height: 54px; justify-content: center; }
+}
+@media (max-width: 380px) { .nav-m-link { display: none; } }

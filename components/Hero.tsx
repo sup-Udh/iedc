@@ -100,7 +100,21 @@ export default function Hero() {
       if (track.current) track.current.style.left = `${trackLeft}px`;
     };
 
+    let wasMob = false;
     const apply = (s: number) => {
+      // phones: plain vertical page, no scroll-driven choreography (CSS lays everything out)
+      if (isMob) {
+        if (!wasMob) {
+          wasMob = true;
+          [vbox, track, heroUi, shelfRef, marq1, marq2, caption].forEach((r) => r.current?.removeAttribute("style"));
+          if (railFill.current) railFill.current.style.transform = "";
+          if (track.current) track.current.style.left = `${trackLeft}px`;
+          lastChapter = -1; lastActive = -1;
+          setActive(-1); setChapter(0);
+        }
+        return;
+      }
+      wasMob = false;
       const p1 = smooth(clamp(s / p1Len));
       const x = clamp(s - p1Len, 0, maxX);
       const prog = clamp(s / Math.max(1, p1Len + maxX));
@@ -237,61 +251,7 @@ export default function Hero() {
     video.current?.play().catch(() => {});
   };
 
-  // phones: swipe left/right on the stage to move through the events (page scroll follows the finger)
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    let sx = 0, sy = 0, lx = 0, mode: "" | "h" | "v" = "", snap = 0;
-    const range = () => {
-      const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-      const s = window.scrollY - top;
-      return s >= geo.current.p1Len * 0.55 && s <= geo.current.p1Len + geo.current.maxX + 40;
-    };
-    const start = (e: TouchEvent) => {
-      if (window.innerWidth >= 860) return;
-      window.clearTimeout(snap);
-      sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; mode = "";
-    };
-    const move = (e: TouchEvent) => {
-      if (window.innerWidth >= 860 || !range()) return;
-      const t = e.touches[0];
-      if (!mode) {
-        const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
-        if (dx < 8 && dy < 8) return;
-        mode = dx > dy * 1.2 ? "h" : "v";
-      }
-      if (mode !== "h") return;
-      window.scrollBy({ top: (lx - t.clientX) * 1.0, behavior: "instant" as ScrollBehavior });
-      lx = t.clientX;
-    };
-    const end = () => {
-      if (mode !== "h") return;
-      mode = "";
-      snap = window.setTimeout(() => {
-        const g = geo.current;
-        const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-        const x = window.scrollY - top - g.p1Len;
-        const i = Math.round((g.vw / 2 + x - g.trackLeft - g.cw / 2) / Math.max(g.pitch, 1));
-        goCardRef.current(Math.min(EVENTS.length - 1, Math.max(0, i)));
-      }, 120);
-    };
-    el.addEventListener("touchstart", start, { passive: true });
-    el.addEventListener("touchmove", move, { passive: true });
-    el.addEventListener("touchend", end, { passive: true });
-    el.addEventListener("touchcancel", end, { passive: true });
-    return () => {
-      window.clearTimeout(snap);
-      el.removeEventListener("touchstart", start);
-      el.removeEventListener("touchmove", move);
-      el.removeEventListener("touchend", end);
-      el.removeEventListener("touchcancel", end);
-    };
-  }, []);
-
   // jump the scroll to a given card (used by the fill layer's dots)
-  const goCardRef = useRef<(i: number) => void>(() => {});
-  const activeRef = useRef(-1);
-  activeRef.current = active;
   const goCard = (i: number) => {
     const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
     const g = geo.current;
@@ -300,7 +260,6 @@ export default function Hero() {
     window.scrollTo({ top: top + g.p1Len + Math.min(Math.max(x, 0), g.maxX), behavior: "smooth" });
   };
 
-  goCardRef.current = goCard;
 
   const marqueeText = "E-SUMMIT '26 ✦ THE INVESTOR'S TABLE ✦ ";
 
@@ -363,6 +322,13 @@ export default function Hero() {
                 </span>
               ))}
             </p>
+
+            {/* phones: one obvious thing to do */}
+            <div className="m-cta px-layer">
+              <a href="#timetable" className="btn primary">JOIN AN EVENT <span aria-hidden>↓</span></a>
+              <a href="#timetable" className="m-cta-sub">See the 3-day timetable</a>
+              <a href="/about" className="m-cta-sub m-cta-about">About the summit</a>
+            </div>
           </div>
         </div>
 
