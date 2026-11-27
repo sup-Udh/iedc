@@ -5,6 +5,7 @@ import { Backdrop, openEvent } from "@/components/EventModal";
 import { DETAILS } from "@/lib/eventDetails";
 import { DAYS, HERO_EVENTS as EVENTS, SLOTS } from "@/lib/schedule";
 import Navbar from "./Navbar";
+import JoinLink from "./JoinLink";
 import VolumeControl from "./VolumeControl";
 
 const TAGLINE = "The future is built by those who begin.".split(" ");
@@ -325,7 +326,7 @@ export default function Hero() {
 
             {/* phones: one obvious thing to do */}
             <div className="m-cta px-layer">
-              <a href="#timetable" className="btn primary">JOIN AN EVENT <span aria-hidden>↓</span></a>
+              <JoinLink className="btn primary">JOIN AN EVENT <span aria-hidden>↓</span></JoinLink>
               <a href="#timetable" className="m-cta-sub">See the 3-day timetable</a>
               <a href="/about" className="m-cta-sub m-cta-about">About the summit</a>
             </div>

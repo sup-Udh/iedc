@@ -1080,7 +1080,9 @@ html::-webkit-scrollbar { display: none; width: 0; }
 .sidescroll, .sidescroll * { user-select: none; -webkit-user-select: none; }
 
 /* ===== phones: ordinary vertical scrolling (no scroll-jacking, no sideways rails) ===== */
-.m-cta, .nav-m-join { display: none; }
+.m-cta { display: none; }
+.nav-m-join { display: inline-flex; align-items: center; min-height: 36px; padding: 0 18px; border-radius: 999px; background: var(--ivory); color: var(--red); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; transition: transform 0.3s var(--ease), background 0.3s; }
+.nav-m-join:hover { transform: translateY(-1px); background: var(--lyellow); }
 .tt-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
 .tt-card .tt-actions .tt-link { margin-top: 0; }
 .tt-join {

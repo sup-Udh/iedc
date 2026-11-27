@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { openEvent } from "@/components/EventModal";
 import { DETAILS } from "@/lib/eventDetails";
+import { JOIN_TARGET } from "@/lib/joinScroll";
 import { DAYS, EVENTS, SLOTS, type EventItem, type SlotId } from "@/lib/schedule";
 
 // each day sits on its own environment; cards alternate light / burgundy / dark against it
@@ -194,7 +195,7 @@ export default function Timetable() {
 
               <div className="tt-slots">
                 {slots.map((sl, si) => (
-                  <div key={sl.id}>
+                  <div key={sl.id} id={di === 0 && sl.id === "pm" ? JOIN_TARGET : undefined}>
                     {si === lunchAt && lunchAt > 0 && (
                       <div className="tt-lunch rv" aria-label="Lunch break">
                         <span>1:00 – 2:00 PM</span><b>LUNCH</b><i aria-hidden />

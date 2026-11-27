@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import EventModal from "@/components/EventModal";
 import Timetable from "@/components/Timetable";
+import JoinLink from "@/components/JoinLink";
 
 export default function Page() {
   return (
@@ -10,7 +11,7 @@ export default function Page() {
       <section className="next-section" id="register">
         <p className="meta">03 // DEAL MANIFEST</p>
         <h2>Take your seat at the table.</h2>
-        <a href="#timetable" className="btn primary" style={{ justifySelf: "center" }}>PICK YOUR EVENTS →</a>
+        <JoinLink className="btn primary" style={{ justifySelf: "center" }}>PICK YOUR EVENTS →</JoinLink>
       </section>
       <EventModal />
     </main>
