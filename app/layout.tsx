@@ -4,6 +4,7 @@ import "./globals.css";
 import Preloader from "@/components/Preloader";
 import SideScroll from "@/components/SideScroll";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SideScroll />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
