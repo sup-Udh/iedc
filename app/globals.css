@@ -1133,3 +1133,17 @@ html::-webkit-scrollbar { display: none; width: 0; }
   .next-section .btn { min-height: 54px; justify-content: center; }
 }
 @media (max-width: 380px) { .nav-m-link { display: none; } }
+
+/* tighter gap between the timetable header / day tabs and Day 01 */
+.tt-head { margin-bottom: 4vh; }
+.tt-rail { margin-bottom: 0; }
+.tt-day:first-child { padding-top: 7vh; }
+@media (max-width: 860px) {
+  .tt { padding-top: 8vh; }
+  .tt-head { margin-bottom: 20px; }
+  .tt-rail { margin-bottom: 0; }
+  .tt-day { padding-top: 48px; padding-bottom: 48px; }
+  .tt-day:first-child { padding-top: 28px; }
+  .tt-day-head { margin-bottom: 24px; }
+  .tt-bignum { top: 0; }
+}
