@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { PARTNERS, SPONSORS } from "@/lib/aboutContent";
 import { Label, Words } from "./primitives";
 
@@ -159,6 +160,9 @@ export default function Sponsors() {
       </div>
 
       <p className="sp-foot lbl">Want your name on the next stage? Reach out to the IEDC team.</p>
+      <p className="sp-foot lbl" style={{ paddingTop: 18 }}>
+        <Link href="/sponsors" className="ulink" style={{ marginInline: "auto" }}>See every sponsor &amp; partner →</Link>
+      </p>
     </section>
   );
 }

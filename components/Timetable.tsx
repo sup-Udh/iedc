@@ -63,6 +63,22 @@ function EventCard({ ev, v }: { ev: EventItem; v: "A" | "B" | "C" }) {
 export default function Timetable() {
   const root = useRef<HTMLElement>(null);
   const [activeDay, setActiveDay] = useState(0);
+  const railIn = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // slide the highlight pill under the active day tab
+  useEffect(() => {
+    const place = () => {
+      const t = tabs.current[activeDay], r = railIn.current;
+      if (!t || !r) return;
+      r.style.setProperty("--px", `${t.offsetLeft}px`);
+      r.style.setProperty("--pw", `${t.offsetWidth}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    document.fonts?.ready.then(place).catch(() => {});
+    return () => window.removeEventListener("resize", place);
+  }, [activeDay]);
 
   useEffect(() => {
     const el = root.current;
@@ -109,7 +125,15 @@ export default function Timetable() {
     };
   }, []);
 
-  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // scroll so the day heading lands just under the floating tabs
+  const goTo = (id: string) => {
+    const day = document.getElementById(id);
+    const head = day?.querySelector<HTMLElement>(".tt-day-head");
+    const rail = root.current?.querySelector<HTMLElement>(".tt-rail");
+    if (!day || !head || !rail) return;
+    const y = head.getBoundingClientRect().top + window.scrollY - rail.getBoundingClientRect().bottom - 20;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  };
 
   return (
     <section ref={root} className="tt" id="timetable" aria-label="Event timetable">
@@ -126,24 +150,31 @@ export default function Timetable() {
 
       <header className="tt-head">
         <p className="meta rv">02 // THE TIMETABLE</p>
-        <h2 className="tt-title rv" style={{ "--i": 1 } as React.CSSProperties}>
-          Three days. <em>One table.</em>
-        </h2>
-        <p className="tt-sub rv" style={{ "--i": 2 } as React.CSSProperties}>
+        <p className="tt-sub rv" style={{ "--i": 1 } as React.CSSProperties}>
           01–03 December 2026 · Dayananda Sagar College of Engineering, Bengaluru
         </p>
       </header>
 
-      <nav className="tt-rail" aria-label="Jump to day">
-        <div className="tt-rail-in">
+      <nav className="tt-rail" aria-label="Jump to day" data-th={THEMES[activeDay]}>
+        <div className="tt-rail-in" ref={railIn}>
+          <span className="tt-rail-pill" aria-hidden />
           {DAYS.map((d, i) => (
-            <button key={d.id} className={i === activeDay ? "on" : ""} onClick={() => goTo(d.id)} aria-current={i === activeDay}>
+            <button
+              key={d.id}
+              ref={(el) => { tabs.current[i] = el; }}
+              className={i === activeDay ? "on" : ""}
+              onClick={() => goTo(d.id)}
+              aria-current={i === activeDay}
+            >
               <b>{d.label}</b>
               <span>{d.date}</span>
             </button>
           ))}
           <span className="tt-rail-fill" aria-hidden />
         </div>
+        <p className="tt-rail-now" key={activeDay} aria-live="polite">
+          <i aria-hidden />{DAYS[activeDay].weekday} · <b>{DAYS[activeDay].theme}</b>
+        </p>
       </nav>
 
       <div className="tt-days">
